@@ -1,0 +1,5 @@
+name = "mstap-web"
+compatibility_date = "2026-12-21"
+
+[assets]
+directory = "."
