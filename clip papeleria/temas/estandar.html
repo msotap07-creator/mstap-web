@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clip | Papelería y Regalos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --clip-purple: #8e0578;
+      --clip-magenta: #ff1282;
+      --clip-orange: #ff8c00;
+      --clip-lime: #a4d200;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 42%, #ffffff 0%, #f5eef8 55%, #ede4f3 100%);
+      color: #26192c;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 16px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .confetti-dot {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0.45;
+      z-index: 0;
+    }
+    .dot-1 { width: 16px; height: 16px; background: var(--clip-orange); top: 11%; left: 15%; }
+    .dot-2 { width: 12px; height: 12px; background: var(--clip-magenta); top: 17%; right: 17%; }
+    .dot-3 { width: 18px; height: 18px; background: var(--clip-lime); bottom: 15%; left: 13%; }
+    .dot-4 { width: 14px; height: 14px; background: var(--clip-purple); bottom: 19%; right: 15%; }
+    .dot-5 { width: 9px; height: 9px; background: var(--clip-magenta); top: 27%; left: 25%; }
+    .dot-6 { width: 10px; height: 10px; background: var(--clip-lime); top: 23%; right: 27%; }
+
+    .top-banner {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      max-width: 320px;
+    }
+
+    .top-hint {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #4a3554;
+      letter-spacing: 0.01em;
+    }
+
+    .sub-hint {
+      font-size: 0.75rem;
+      color: #7c6687;
+      margin-top: 3px;
+    }
+
+    .radial-stage {
+      position: relative;
+      z-index: 2;
+      width: 340px;
+      height: 340px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .orbit-ring {
+      position: absolute;
+      width: 248px;
+      height: 248px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(142, 5, 120, 0.22);
+      pointer-events: none;
+    }
+
+    .orbit-ring-inner {
+      position: absolute;
+      width: 152px;
+      height: 152px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 18, 130, 0.16);
+      pointer-events: none;
+    }
+
+    .center-hub {
+      position: relative;
+      z-index: 10;
+      width: 126px;
+      height: 126px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.5px solid rgba(142, 5, 120, 0.25);
+      box-shadow: 0 10px 28px rgba(142, 5, 120, 0.16), 0 0 0 6px rgba(255, 255, 255, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 6px;
+    }
+
+    .center-hub svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .radial-item {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1.5px solid rgba(142, 5, 120, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: #26192c;
+      will-change: transform;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      cursor: pointer;
+      z-index: 15;
+    }
+
+    /* Posiciones iniciales de respaldo para 3 burbujas (cada 120°) */
+    .google-bubble { transform: translate3d(136px, 12px, 0) scale(1.28); }
+    .tiktok-bubble { transform: translate3d(243px, 198px, 0) scale(0.95); }
+    .insta-bubble  { transform: translate3d(29px, 198px, 0) scale(0.95); }
+
+    .icon-wrap {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .icon-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .radial-label {
+      position: absolute;
+      bottom: -22px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #3d2846;
+      background: rgba(255, 255, 255, 0.96);
+      padding: 2px 9px;
+      border-radius: 10px;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(142, 5, 120, 0.12);
+    }
+
+    .google-bubble {
+      box-shadow: 0 6px 20px rgba(255, 140, 0, 0.22);
+      border-color: rgba(255, 140, 0, 0.45);
+    }
+
+    .tiktok-bubble {
+      box-shadow: 0 6px 20px rgba(24, 24, 27, 0.18);
+      border-color: rgba(24, 24, 27, 0.3);
+    }
+
+    .insta-bubble {
+      box-shadow: 0 6px 20px rgba(255, 18, 130, 0.22);
+      border-color: rgba(255, 18, 130, 0.45);
+    }
+
+    footer {
+      position: relative;
+      z-index: 2;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #7c6687;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <span class="confetti-dot dot-1"></span>
+  <span class="confetti-dot dot-2"></span>
+  <span class="confetti-dot dot-3"></span>
+  <span class="confetti-dot dot-4"></span>
+  <span class="confetti-dot dot-5"></span>
+  <span class="confetti-dot dot-6"></span>
+
+  <div class="top-banner">
+    <p class="top-hint">Toca una burbuja para conectar con Clip</p>
+    <p class="sub-hint">Califícanos o síguenos para enterarte de novedades</p>
+  </div>
+
+  <main class="radial-stage" id="radialStage">
+    <div class="orbit-ring"></div>
+    <div class="orbit-ring-inner"></div>
+
+    <!-- Logo Central -->
+    <div class="center-hub">
+      <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="100" cy="100" r="98" fill="#ffffff"/>
+        <circle cx="42" cy="48" r="9" fill="#ff1282"/>
+        <circle cx="64" cy="34" r="10" fill="#ff8c00"/>
+        <circle cx="122" cy="24" r="10" fill="#ff8c00"/>
+        <circle cx="146" cy="28" r="6.5" fill="#a4d200"/>
+        <circle cx="144" cy="52" r="9.5" fill="#8e0578"/>
+        <circle cx="138" cy="70" r="4.5" fill="#ff1282"/>
+        <circle cx="164" cy="116" r="8.5" fill="#8e0578"/>
+        <circle cx="32" cy="128" r="5" fill="#ff1282"/>
+        <circle cx="52" cy="144" r="11" fill="#a4d200"/>
+        <circle cx="72" cy="168" r="7.5" fill="#ff1282"/>
+        <circle cx="122" cy="174" r="6" fill="#ff8c00"/>
+        <circle cx="132" cy="122" r="4.5" fill="#ffbe0b"/>
+
+        <path d="M 48 80 A 21 21 0 1 0 48 114" fill="none" stroke="#8e0578" stroke-width="8" stroke-linecap="round"/>
+        <line x1="63" y1="68" x2="63" y2="117" stroke="#8e0578" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="85" cy="56" r="7.5" fill="none" stroke="#8e0578" stroke-width="5.5"/>
+        <path d="M 78 82 L 78 112 A 7 7 0 0 0 92 112 L 92 80 A 5.5 5.5 0 0 0 81 80 L 81 108 A 3 3 0 0 0 87 108 L 87 84" fill="none" stroke="#8e0578" stroke-width="4" stroke-linecap="round"/>
+        <line x1="106" y1="76" x2="106" y2="132" stroke="#8e0578" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="122" cy="96" r="16" fill="none" stroke="#8e0578" stroke-width="8"/>
+
+        <text x="112" y="136" text-anchor="middle" font-family="'Pacifico', cursive" font-size="18" fill="#1a1a1a">papelería</text>
+        <text x="126" y="155" text-anchor="middle" font-family="'Pacifico', cursive" font-size="17" fill="#1a1a1a">y regalos</text>
+      </svg>
+    </div>
+
+    <!-- 1. Google Maps / Reseñas -->
+    <a href="https://is.gd/VdTa30" target="_blank" rel="noopener" class="radial-item google-bubble">
+      <div class="icon-wrap">
+        <svg viewBox="0 0 48 48">
+          <g transform="translate(8, 8) scale(0.6667)">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </g>
+        </svg>
+      </div>
+      <span class="radial-label">Maps ⭐</span>
+    </a>
+
+    <!-- 2. TikTok -->
+    <a href="https://www.tiktok.com/@papeleria.el.clip?_r=1&_t=ZS-9CBlWgsczuX"_blank" rel="noopener" class="radial-item tiktok-bubble">
+      <div class="icon-wrap">
+        <svg viewBox="0 0 48 48">
+          <circle cx="24" cy="24" r="22" fill="#18181B"/>
+          <path fill="#25F4EE" d="M31.2 17.4a6.4 6.4 0 0 1-3.8-4.2h-3.6v15.6a3.4 3.4 0 0 1-3.4 3.3 3.4 3.4 0 0 1-3.4-3.4 3.4 3.4 0 0 1 3.4-3.4c.4 0 .7.1 1 .2v-3.7c-.3 0-.7-.1-1-.1a7.1 7.1 0 0 0-7.1 7.1 7.1 7.1 0 0 0 7.1 7.1 7.1 7.1 0 0 0 7.1-7.1v-8a9.8 9.8 0 0 0 5.7 1.8v-3.6c-.9 0-1.8-.2-2.6-.6z" transform="translate(-0.9, -0.9)"/>
+          <path fill="#FE2C55" d="M31.2 17.4a6.4 6.4 0 0 1-3.8-4.2h-3.6v15.6a3.4 3.4 0 0 1-3.4 3.3 3.4 3.4 0 0 1-3.4-3.4 3.4 3.4 0 0 1 3.4-3.4c.4 0 .7.1 1 .2v-3.7c-.3 0-.7-.1-1-.1a7.1 7.1 0 0 0-7.1 7.1 7.1 7.1 0 0 0 7.1 7.1 7.1 7.1 0 0 0 7.1-7.1v-8a9.8 9.8 0 0 0 5.7 1.8v-3.6c-.9 0-1.8-.2-2.6-.6z" transform="translate(0.9, 0.9)"/>
+          <path fill="#FFFFFF" d="M31.2 17.4a6.4 6.4 0 0 1-3.8-4.2h-3.6v15.6a3.4 3.4 0 0 1-3.4 3.3 3.4 3.4 0 0 1-3.4-3.4 3.4 3.4 0 0 1 3.4-3.4c.4 0 .7.1 1 .2v-3.7c-.3 0-.7-.1-1-.1a7.1 7.1 0 0 0-7.1 7.1 7.1 7.1 0 0 0 7.1 7.1 7.1 7.1 0 0 0 7.1-7.1v-8a9.8 9.8 0 0 0 5.7 1.8v-3.6c-.9 0-1.8-.2-2.6-.6z"/>
+        </svg>
+      </div>
+      <span class="radial-label">TikTok</span>
+    </a>
+
+    <!-- 3. Instagram -->
+    <a href="https://www.instagram.com/papeleria_el_clip?evlk=cGNzZ3BjMG11dm11"_blank" rel="noopener" class="radial-item insta-bubble">
+      <div class="icon-wrap">
+        <svg viewBox="0 0 48 48">
+          <defs>
+            <radialGradient id="igBadge" cx="30%" cy="107%" r="150%">
+              <stop offset="0%" stop-color="#fdf497"/>
+              <stop offset="5%" stop-color="#fdf497"/>
+              <stop offset="45%" stop-color="#fd5949"/>
+              <stop offset="60%" stop-color="#d6249f"/>
+              <stop offset="90%" stop-color="#285AEB"/>
+            </radialGradient>
+          </defs>
+          <circle cx="24" cy="24" r="22" fill="url(#igBadge)"/>
+          <rect x="12" y="12" width="24" height="24" rx="7" fill="none" stroke="#ffffff" stroke-width="2.6"/>
+          <circle cx="24" cy="24" r="5.5" fill="none" stroke="#ffffff" stroke-width="2.6"/>
+          <circle cx="31" cy="17" r="1.6" fill="#ffffff"/>
+        </svg>
+      </div>
+      <span class="radial-label">Instagram</span>
+    </a>
+  </main>
+
+  <footer>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8e0578" stroke-width="2.2" stroke-linecap="round">
+      <path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="#8e0578"/>
+    </svg>
+    Clip • Papelería y Regalos
+  </footer>
+
+  <script>
+    (function () {
+      const stage = document.getElementById('radialStage');
+      const items = Array.from(document.querySelectorAll('.radial-item'));
+      const radius = 124;
+      const centerX = 170;
+      const centerY = 170;
+
+      const secondsPerRev = 26;
+      const baseSpeed = (2 * Math.PI) / secondsPerRev;
+
+      let currentAngle = -Math.PI / 2;
+      let currentSpeed = baseSpeed;
+      let targetSpeed = baseSpeed;
+      let lastTime = performance.now();
+
+      function resumeOrbit() {
+        targetSpeed = baseSpeed;
+        lastTime = performance.now();
+      }
+
+      stage.addEventListener('mouseenter', function () { targetSpeed = 0; });
+      stage.addEventListener('mouseleave', resumeOrbit);
+      stage.addEventListener('touchstart', function () { targetSpeed = 0; }, { passive: true });
+      stage.addEventListener('touchend', resumeOrbit);
+      stage.addEventListener('touchcancel', resumeOrbit);
+
+      // Reanudar automáticamente al volver de una red social
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) {
+          resumeOrbit();
+        }
+      });
+      window.addEventListener('pageshow', resumeOrbit);
+      window.addEventListener('focus', resumeOrbit);
+
+      items.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (navigator.vibrate) navigator.vibrate(25);
+          setTimeout(resumeOrbit, 350);
+        });
+      });
+
+      function animate(now) {
+        const dt = Math.min((now - lastTime) / 1000, 0.1);
+        lastTime = now;
+
+        currentSpeed += (targetSpeed - currentSpeed) * 0.045;
+        currentAngle += currentSpeed * dt;
+
+        items.forEach(function (item, index) {
+          const angle = currentAngle + (index / items.length) * (2 * Math.PI);
+          const x = centerX + radius * Math.cos(angle) - 34;
+          const y = centerY + radius * Math.sin(angle) - 34;
+
+          const topFactor = (1 - Math.sin(angle)) / 2;
+          const smoothFocus = Math.pow(topFactor, 2.4);
+          const scale = 0.94 + smoothFocus * 0.34;
+
+          item.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(3)})`;
+          item.style.zIndex = Math.round(scale * 15);
+        });
+
+        requestAnimationFrame(animate);
+      }
+
+      requestAnimationFrame(animate);
+const TRACKING_URL = 'https://script.google.com/macros/s/AKfycbxjlYJO0s6YU5T6eIOU_hQqTD4uvZYRQlwLkqmo8X7JUAkx9COncfQj7Gc1v7NWShv6/exec';
+const TEMA_ACTUAL = 'fijo'; // Cámbialo a: 'navidad', 'halloween', 'muertos'
+const params = new URLSearchParams(window.location.search);
+const origenVisita = params.get('src') || 'directo';
+
+function registrarEvento(evento, detalle) {
+  if (!TRACKING_URL || TRACKING_URL.includes('PEGA_AQUI')) return;
+  const payload = JSON.stringify({
+    evento: evento,
+    detalle: detalle + ' [' + TEMA_ACTUAL + ']',
+    origen: origenVisita
+  });
+  if (navigator.sendBeacon) {
+    navigator.sendBeacon(TRACKING_URL, payload);
+  } else {
+    fetch(TRACKING_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      body: payload
+    }).catch(function () {});
+  }
+}
+
+registrarEvento('escaneo', 'visita_pagina');
+
+document.querySelector('.google-bubble')?.addEventListener('click', function () {
+  registrarEvento('clic', 'Google Maps');
+});
+document.querySelector('.tiktok-bubble')?.addEventListener('click', function () {
+  registrarEvento('clic', 'TikTok');
+});
+document.querySelector('.insta-bubble')?.addEventListener('click', function () {
+  registrarEvento('clic', 'Instagram');
+});
+    })();
+  </script>
+</body>
+</html>
